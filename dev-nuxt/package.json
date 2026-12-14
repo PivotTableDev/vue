@@ -1,0 +1,11 @@
+{
+    "name": "dev-nuxt",
+    "private": true,
+    "scripts": {
+        "dev": "nuxt dev"
+    },
+    "dependencies": {
+        "@pivottabledev/vue": "^1.0.1",
+        "nuxt": "^3"
+    }
+}

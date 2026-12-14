@@ -1,0 +1,100 @@
+name: Publish @pivottabledev/vue to npm
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to publish (used for @pivottabledev/vue and the @pivottabledev/js peer dependency)'
+        required: true
+        type: string
+      tag:
+        description: 'npm dist-tag (e.g. latest, beta, next). Required for prerelease versions.'
+        required: false
+        type: string
+        default: latest
+      dry_run:
+        description: 'Dry run (do not actually publish to npm)'
+        required: false
+        type: boolean
+        default: false
+      js_version:
+        description: '@pivottabledev/js peer dependency version (defaults to version)'
+        required: false
+        type: string
+        default: ''
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve version and dist-tag
+        id: version
+        run: |
+          VERSION="${{ inputs.version }}"
+          DIST_TAG="${{ inputs.tag }}"
+          JS_VERSION="${{ inputs.js_version }}"
+          if [ -n "$DIST_TAG" ]; then
+            TAG_FLAG="--tag $DIST_TAG"
+          else
+            TAG_FLAG=""
+          fi
+          echo "value=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "js_value=${JS_VERSION:-$VERSION}" >> "$GITHUB_OUTPUT"
+          echo "dist_tag=$DIST_TAG" >> "$GITHUB_OUTPUT"
+          echo "tag_flag=$TAG_FLAG" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+          scope: '@pivottabledev'
+
+      - name: Check if version already exists
+        run: |
+          PKG_NAME=$(node -p "require('./package.json').name")
+          VERSION="${{ steps.version.outputs.value }}"
+          if npm view "${PKG_NAME}@${VERSION}" version --registry https://registry.npmjs.org 2>/dev/null; then
+            echo "::error::Version ${VERSION} already exists on npm."
+            exit 1
+          fi
+
+      - name: Set package version
+        run: npm version "${{ steps.version.outputs.value }}" --no-git-tag-version
+
+      - name: Bump @pivottabledev/js peer dependency
+        env:
+          NEW_VERSION: ${{ steps.version.outputs.js_value }}
+        run: |
+          node -e "
+            const fs = require('fs');
+            const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+            if (pkg.peerDependencies && pkg.peerDependencies['@pivottabledev/js']) {
+              pkg.peerDependencies['@pivottabledev/js'] = process.env.NEW_VERSION;
+              fs.writeFileSync('package.json', JSON.stringify(pkg, null, 4) + '\n');
+            }
+          "
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Build
+        run: npm run build
+
+      - name: Show package.json after version bump
+        run: cat package.json
+
+      - name: Publish package (dry run)
+        if: ${{ inputs.dry_run }}
+        run: npm publish ${{ steps.version.outputs.tag_flag }} --dry-run
+
+      - name: Publish package
+        if: ${{ !inputs.dry_run }}
+        run: npm publish ${{ steps.version.outputs.tag_flag }}
