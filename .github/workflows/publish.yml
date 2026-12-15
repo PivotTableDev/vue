@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Version to publish (used for @pivottabledev/vue and the @pivottabledev/js peer dependency)'
+        description: 'Version to publish (used for @pivottabledev/vue and the @pivottabledev/js dependency)'
         required: true
         type: string
       tag:
@@ -18,7 +18,7 @@ on:
         type: boolean
         default: false
       js_version:
-        description: '@pivottabledev/js peer dependency version (defaults to version)'
+        description: '@pivottabledev/js dependency version (defaults to version)'
         required: false
         type: string
         default: ''
@@ -69,17 +69,16 @@ jobs:
       - name: Set package version
         run: npm version "${{ steps.version.outputs.value }}" --no-git-tag-version
 
-      - name: Bump @pivottabledev/js peer dependency
+      - name: Pin @pivottabledev/js dependency
         env:
           NEW_VERSION: ${{ steps.version.outputs.js_value }}
         run: |
           node -e "
             const fs = require('fs');
             const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
-            if (pkg.peerDependencies && pkg.peerDependencies['@pivottabledev/js']) {
-              pkg.peerDependencies['@pivottabledev/js'] = process.env.NEW_VERSION;
-              fs.writeFileSync('package.json', JSON.stringify(pkg, null, 4) + '\n');
-            }
+            if (pkg.peerDependencies) delete pkg.peerDependencies['@pivottabledev/js'];
+            pkg.dependencies = { ...pkg.dependencies, '@pivottabledev/js': process.env.NEW_VERSION };
+            fs.writeFileSync('package.json', JSON.stringify(pkg, null, 4) + '\n');
           "
 
       - name: Install dependencies
