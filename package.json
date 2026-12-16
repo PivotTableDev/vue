@@ -4,6 +4,15 @@
     "license": "SEE LICENSE IN LICENSE",
     "homepage": "https://pivottable.dev/",
     "description": "Vue wrapper for PivotTableDev",
+    "keywords": [
+        "vue",
+        "pivottabledev",
+        "pivot-table",
+        "pivot",
+        "charts",
+        "data-visualization",
+        "client-component"
+    ],
     "author": {
         "name": "PivotTableDev"
     },
