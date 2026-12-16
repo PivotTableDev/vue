@@ -11,6 +11,10 @@ Vue wrapper for [PivotTableDev](https://pivottable.dev/), a JavaScript pivot tab
 npm install @pivottabledev/vue @pivottabledev/js
 ```
 
-## License
+## PivotTableDev License
 
-See [LICENSE](LICENSE). Website: [pivottable.dev](https://pivottable.dev/).
+PivotTableDev wrapper for Vue is distributed under the terms and conditions of the PivotTableDev Software License Agreement: https://www.pivottable.dev/software-license-agreement ("Agreement").
+
+A free, time-limited trial is available to help you evaluate the product. For pricing information on the commercial license models, [contact us](https://www.pivottable.dev/contact).
+
+If you need any help with your license, fill out our [Contact form](https://www.pivottable.dev/contact), and we will get in touch with you.
