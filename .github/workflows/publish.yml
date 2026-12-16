@@ -82,6 +82,8 @@ jobs:
           "
 
       - name: Install dependencies
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_READ_TOKEN }}
         run: npm install --no-audit --no-fund
 
       - name: Build
