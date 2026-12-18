@@ -1,6 +1,6 @@
 {
     "name": "@pivottabledev/vue",
-    "version": "1.0.0-beta.2.4",
+    "version": "1.0.0-beta.2.5",
     "license": "SEE LICENSE IN LICENSE",
     "homepage": "https://pivottable.dev/",
     "description": "Vue wrapper for PivotTableDev",
@@ -39,7 +39,7 @@
     },
     "repository": "https://github.com/PivotTableDev/vue",
     "dependencies": {
-        "@pivottabledev/js": "1.0.0-beta.2.4"
+        "@pivottabledev/js": "1.0.0-beta.2.5"
     },
     "peerDependencies": {
         "vue": "^3.5.0"
