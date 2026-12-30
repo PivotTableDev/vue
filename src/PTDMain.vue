@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, inject, ref, shallowRef, markRaw, onMounted, onUnmounted } from 'vue'
-import { Main, type IPTDMain, type IPTDMainOptionsInputParams, type IPTDStateInputParams } from '@pivottabledev/js'
+import { AllInOne, type IPTDAllInOne, type IPTDAllInOneOptionsInputParams, type IPTDStateInputParams } from '@pivottabledev/js'
 import { PTDStateContext } from './PTDStateContext'
 
 interface Props {
   state?: IPTDStateInputParams
-  options?: IPTDMainOptionsInputParams
+  options?: IPTDAllInOneOptionsInputParams
 }
 
 const props = defineProps<Props>()
@@ -14,10 +14,10 @@ const groupState = inject(PTDStateContext, undefined)
 const state = computed(() => props.state ?? groupState?.value)
 
 const wrapperRef = ref<HTMLElement | null>(null)
-const main = shallowRef<IPTDMain | null>(null)
+const main = shallowRef<IPTDAllInOne | null>(null)
 
 onMounted(() => {
-  main.value = markRaw(Main(wrapperRef.value!, {
+  main.value = markRaw(AllInOne(wrapperRef.value!, {
     state: state.value,
     options: props.options,
   }));
@@ -32,7 +32,7 @@ onUnmounted(() => {
 
 const methodCache = new Map<string | symbol, (...args: any[]) => any>()
 
-const handler: ProxyHandler<IPTDMain> = {
+const handler: ProxyHandler<IPTDAllInOne> = {
   get(_, prop) {
     const instance = main.value
     if (!instance || !(prop in instance)) return undefined
@@ -70,7 +70,7 @@ const handler: ProxyHandler<IPTDMain> = {
   },
 }
 
-defineExpose(new Proxy({} as IPTDMain, handler))
+defineExpose(new Proxy({} as IPTDAllInOne, handler))
 </script>
 
 <template>
